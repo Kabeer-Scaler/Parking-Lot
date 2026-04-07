@@ -1,0 +1,101 @@
++---------------------------+
+| ParkingLot                |
+|---------------------------|
+| - levels: List<Level>     |
+| - gates: List<EntryGate>  |
+| - gateDistances: Map<int, |
+|   Map<String, Integer>>   |
+| - allocationStrategy      |
+| - rateCalculator          |
+| - activeTickets: Map      |
+|---------------------------|
+| + park(...) : Ticket      |
+| + exit(...) : BigDecimal  |
+| + status() : ParkingStatus|
++---------------------------+
+            1
+            |
+           \|/
++---------------------------+
+| Level                     |
+|---------------------------|
+| - levelNumber: int        |
+| - slots: List<Slot>       |
+|---------------------------|
+| + countAvailableSlotsByType(type): long |
++---------------------------+
+            1
+            |
+           \|/
++---------------------------+
+| Slot                      |
+|---------------------------|
+| - slotId: String          |
+| - slotType: SlotType      |
+| - levelNumber: int        |
+| - occupied: boolean       |
+|---------------------------|
+| + canFit(vehicle): boolean|
+| + occupy()                |
+| + release()               |
++---------------------------+
+
++---------------------------+
+| EntryGate                 |
+|---------------------------|
+| - gateNumber: int         |
+| - name: String            |
++---------------------------+
+
++---------------------------+
+| Ticket                    |
+|---------------------------|
+| - ticketId: String        |
+| - vehicle: Vehicle        |
+| - requestedSlotType: SlotType |
+| - entryGateNumber: int    |
+| - entryTime: LocalDateTime|
+| - slotId: String          |
+| - levelNumber: int        |
++---------------------------+
+
++---------------------------+
+| RateCalculator (interface)|
++---------------------------+
+| + calculate(type, duration): BigDecimal |
++---------------------------+
+            ^
+            |
++---------------------------+
+| FixedRateCalculator       |
++---------------------------+
+| - hourlyRates: Map<SlotType, BigDecimal> |
++---------------------------+
+
++---------------------------+
+| SlotAllocationStrategy    |
++---------------------------+
+| + allocate(...) : Optional<Slot> |
++---------------------------+
+            ^
+            |
++---------------------------+
+| NearestSlotAllocationStrategy |
++---------------------------+
+| + allocate(...) : Optional<Slot> |
++---------------------------+
+
++---------------------------+
+| ParkingService (interface)|
++---------------------------+
+| + park(...)               |
+| + exit(...)               |
+| + status()                |
++---------------------------+
+
+Relationships:
+- ParkingLot composes Level and ActiveTickets
+- Level composes Slot
+- ParkingLot aggregates EntryGate
+- ParkingLot depends on SlotAllocationStrategy and RateCalculator
+- Ticket associates Vehicle and Slot
